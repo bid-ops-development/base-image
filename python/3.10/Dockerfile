@@ -22,7 +22,10 @@ RUN groupadd -g 10000 -r app && \
     mkdir -p /home/app && \
     chown app:app /home/app
 
-RUN pip install --upgrade pip && \
+# Install from Cloudsmith. Build with --secret id=CLOUDSMITH_READ_TOKEN.
+RUN --mount=type=secret,id=CLOUDSMITH_READ_TOKEN \
+    export PIP_INDEX_URL="https://token:$(cat /run/secrets/CLOUDSMITH_READ_TOKEN)@dl.cloudsmith.io/basic/arkestro/main/python/simple/" && \
+    pip install --upgrade pip && \
     pip install --no-cache-dir python-dotenv==1.1.1 ddtrace==3.15.0
 
 USER app
